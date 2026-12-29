@@ -1,5 +1,5 @@
 {
-  "plant": "t1_l3_hand_fixed_hands_v2",
+  "plant": "t1_l3_hand_g1_motors_fixed_hands_v2",
   "source_cfg": "G1_CYLINDER_MODEL_12_DEX_CFG",
   "source_sha256": "42f9b4394eb21512735da4b1ca78c2d0546c4221c7bdaf8b3a186d8dc5588ba9",
   "active_body_dofs": 29,
@@ -15,7 +15,7 @@
   "joints": [
     {
       "t1_joint": "leg_left_hip_pitch_joint",
-      "sonic_joint": "left_hip_pitch_joint",
+      "g1_joint": "left_hip_pitch_joint",
       "effort_limit_sim": 139.0,
       "velocity_limit_sim": 20.0,
       "armature": 0.025101925,
@@ -35,7 +35,7 @@
     },
     {
       "t1_joint": "leg_left_hip_roll_joint",
-      "sonic_joint": "left_hip_roll_joint",
+      "g1_joint": "left_hip_roll_joint",
       "effort_limit_sim": 139.0,
       "velocity_limit_sim": 20.0,
       "armature": 0.025101925,
@@ -55,7 +55,7 @@
     },
     {
       "t1_joint": "leg_left_hip_yaw_joint",
-      "sonic_joint": "left_hip_yaw_joint",
+      "g1_joint": "left_hip_yaw_joint",
       "effort_limit_sim": 88.0,
       "velocity_limit_sim": 32.0,
       "armature": 0.01017752,
@@ -75,7 +75,7 @@
     },
     {
       "t1_joint": "leg_left_knee_joint",
-      "sonic_joint": "left_knee_joint",
+      "g1_joint": "left_knee_joint",
       "effort_limit_sim": 139.0,
       "velocity_limit_sim": 20.0,
       "armature": 0.025101925,
@@ -95,7 +95,7 @@
     },
     {
       "t1_joint": "leg_left_ankle_pitch_joint",
-      "sonic_joint": "left_ankle_pitch_joint",
+      "g1_joint": "left_ankle_pitch_joint",
       "effort_limit_sim": 50.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.00721945,
@@ -115,7 +115,7 @@
     },
     {
       "t1_joint": "leg_left_ankle_roll_joint",
-      "sonic_joint": "left_ankle_roll_joint",
+      "g1_joint": "left_ankle_roll_joint",
       "effort_limit_sim": 50.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.00721945,
@@ -135,7 +135,7 @@
     },
     {
       "t1_joint": "leg_right_hip_pitch_joint",
-      "sonic_joint": "right_hip_pitch_joint",
+      "g1_joint": "right_hip_pitch_joint",
       "effort_limit_sim": 139.0,
       "velocity_limit_sim": 20.0,
       "armature": 0.025101925,
@@ -155,7 +155,7 @@
     },
     {
       "t1_joint": "leg_right_hip_roll_joint",
-      "sonic_joint": "right_hip_roll_joint",
+      "g1_joint": "right_hip_roll_joint",
       "effort_limit_sim": 139.0,
       "velocity_limit_sim": 20.0,
       "armature": 0.025101925,
@@ -175,7 +175,7 @@
     },
     {
       "t1_joint": "leg_right_hip_yaw_joint",
-      "sonic_joint": "right_hip_yaw_joint",
+      "g1_joint": "right_hip_yaw_joint",
       "effort_limit_sim": 88.0,
       "velocity_limit_sim": 32.0,
       "armature": 0.01017752,
@@ -195,7 +195,7 @@
     },
     {
       "t1_joint": "leg_right_knee_joint",
-      "sonic_joint": "right_knee_joint",
+      "g1_joint": "right_knee_joint",
       "effort_limit_sim": 139.0,
       "velocity_limit_sim": 20.0,
       "armature": 0.025101925,
@@ -215,7 +215,7 @@
     },
     {
       "t1_joint": "leg_right_ankle_pitch_joint",
-      "sonic_joint": "right_ankle_pitch_joint",
+      "g1_joint": "right_ankle_pitch_joint",
       "effort_limit_sim": 50.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.00721945,
@@ -235,7 +235,7 @@
     },
     {
       "t1_joint": "leg_right_ankle_roll_joint",
-      "sonic_joint": "right_ankle_roll_joint",
+      "g1_joint": "right_ankle_roll_joint",
       "effort_limit_sim": 50.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.00721945,
@@ -255,7 +255,7 @@
     },
     {
       "t1_joint": "torso_yaw_joint",
-      "sonic_joint": "waist_yaw_joint",
+      "g1_joint": "waist_yaw_joint",
       "effort_limit_sim": 88.0,
       "velocity_limit_sim": 32.0,
       "armature": 0.01017752,
@@ -275,7 +275,7 @@
     },
     {
       "t1_joint": "torso_roll_joint",
-      "sonic_joint": "waist_roll_joint",
+      "g1_joint": "waist_roll_joint",
       "effort_limit_sim": 50.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.00721945,
@@ -295,7 +295,7 @@
     },
     {
       "t1_joint": "torso_pitch_joint",
-      "sonic_joint": "waist_pitch_joint",
+      "g1_joint": "waist_pitch_joint",
       "effort_limit_sim": 50.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.00721945,
@@ -315,7 +315,7 @@
     },
     {
       "t1_joint": "arm_left_shoulder_pitch_joint",
-      "sonic_joint": "left_shoulder_pitch_joint",
+      "g1_joint": "left_shoulder_pitch_joint",
       "effort_limit_sim": 25.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.003609725,
@@ -335,7 +335,7 @@
     },
     {
       "t1_joint": "arm_left_shoulder_roll_joint",
-      "sonic_joint": "left_shoulder_roll_joint",
+      "g1_joint": "left_shoulder_roll_joint",
       "effort_limit_sim": 25.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.003609725,
@@ -355,7 +355,7 @@
     },
     {
       "t1_joint": "arm_left_shoulder_yaw_joint",
-      "sonic_joint": "left_shoulder_yaw_joint",
+      "g1_joint": "left_shoulder_yaw_joint",
       "effort_limit_sim": 25.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.003609725,
@@ -375,7 +375,7 @@
     },
     {
       "t1_joint": "arm_left_elbow_joint",
-      "sonic_joint": "left_elbow_joint",
+      "g1_joint": "left_elbow_joint",
       "effort_limit_sim": 25.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.003609725,
@@ -395,7 +395,7 @@
     },
     {
       "t1_joint": "arm_left_wrist_roll_joint",
-      "sonic_joint": "left_wrist_roll_joint",
+      "g1_joint": "left_wrist_roll_joint",
       "effort_limit_sim": 25.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.003609725,
@@ -415,7 +415,7 @@
     },
     {
       "t1_joint": "arm_left_wrist_pitch_joint",
-      "sonic_joint": "left_wrist_pitch_joint",
+      "g1_joint": "left_wrist_pitch_joint",
       "effort_limit_sim": 5.0,
       "velocity_limit_sim": 22.0,
       "armature": 0.00425,
@@ -435,7 +435,7 @@
     },
     {
       "t1_joint": "arm_left_wrist_yaw_joint",
-      "sonic_joint": "left_wrist_yaw_joint",
+      "g1_joint": "left_wrist_yaw_joint",
       "effort_limit_sim": 5.0,
       "velocity_limit_sim": 22.0,
       "armature": 0.00425,
@@ -455,7 +455,7 @@
     },
     {
       "t1_joint": "arm_right_shoulder_pitch_joint",
-      "sonic_joint": "right_shoulder_pitch_joint",
+      "g1_joint": "right_shoulder_pitch_joint",
       "effort_limit_sim": 25.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.003609725,
@@ -475,7 +475,7 @@
     },
     {
       "t1_joint": "arm_right_shoulder_roll_joint",
-      "sonic_joint": "right_shoulder_roll_joint",
+      "g1_joint": "right_shoulder_roll_joint",
       "effort_limit_sim": 25.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.003609725,
@@ -495,7 +495,7 @@
     },
     {
       "t1_joint": "arm_right_shoulder_yaw_joint",
-      "sonic_joint": "right_shoulder_yaw_joint",
+      "g1_joint": "right_shoulder_yaw_joint",
       "effort_limit_sim": 25.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.003609725,
@@ -515,7 +515,7 @@
     },
     {
       "t1_joint": "arm_right_elbow_joint",
-      "sonic_joint": "right_elbow_joint",
+      "g1_joint": "right_elbow_joint",
       "effort_limit_sim": 25.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.003609725,
@@ -535,7 +535,7 @@
     },
     {
       "t1_joint": "arm_right_wrist_roll_joint",
-      "sonic_joint": "right_wrist_roll_joint",
+      "g1_joint": "right_wrist_roll_joint",
       "effort_limit_sim": 25.0,
       "velocity_limit_sim": 37.0,
       "armature": 0.003609725,
@@ -555,7 +555,7 @@
     },
     {
       "t1_joint": "arm_right_wrist_pitch_joint",
-      "sonic_joint": "right_wrist_pitch_joint",
+      "g1_joint": "right_wrist_pitch_joint",
       "effort_limit_sim": 5.0,
       "velocity_limit_sim": 22.0,
       "armature": 0.00425,
@@ -575,7 +575,7 @@
     },
     {
       "t1_joint": "arm_right_wrist_yaw_joint",
-      "sonic_joint": "right_wrist_yaw_joint",
+      "g1_joint": "right_wrist_yaw_joint",
       "effort_limit_sim": 5.0,
       "velocity_limit_sim": 22.0,
       "armature": 0.00425,

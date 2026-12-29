@@ -1,23 +1,16 @@
 {
   "upstream": "1e1ec4f5f27e6c3e03048f693bd7c60cce04afda",
   "hf": "6733128a3d8a523b1418b06bca3cdf61c8b0987f",
-  "env": "TRAIN_PY",
   "official": "manager/universal_token/all_modes/sonic_v1_1",
-  "gpus": [
-    0,
-    1,
-    2,
-    3
-  ],
-  "envs_per_gpu": 4096,
-  "checkpoint": "checkpoints/official/sonic_v1_1/last.pt",
-  "data": "datasets/paired/train",
+  "envs_per_gpu": 1024,
+  "checkpoint": "9857",
+  "data": "datasets/retargeted/paired",
   "smpl": "datasets/smpl_filtered",
-  "splits": {
-    "train": 127066,
-    "test": 1262,
-    "historical": 661,
-    "val": 1289,
-    "missing": 5779
-  }
+  "steps": [
+    9857
+  ],
+  "failures": "datasets/failed_train.json",
+  "reward": "configs/t1/reward.json",
+  "proto": "13de0cccd06f53ce5c9cf9ec7d1932c7da73610f",
+  "pyroki": "388e43e1fc0d0ee382968d3dd72970fd62a0450c"
 }

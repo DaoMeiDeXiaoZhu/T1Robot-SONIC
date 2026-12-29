@@ -1,115 +1,117 @@
 # T1-SONIC
 
-**面向 T1 人形机器人的全身动作跟踪** · Whole-body motion tracking for T1 with NVIDIA SONIC v1.1
+从 Bones-SEED 的 SOMA Uniform 动作生成机器人运动参考，配对 SMPL 数据，再用 NVIDIA GEAR SONIC v1.1 微调 T1。默认模型是 29 个主动关节的 T1，手指固定。采用单机多卡 PPO，提供时域抗抖、关节跟踪奖励和可选失败采样。
 
-从人体动作到机器人仿真，T1 如何在落地时恢复平衡、俯身时稳住双脚、转身时跟上节奏？这个项目把 BONES-SEED 的 SOMA 人体动作重定向到固定手、29 自由度的 T1 模型，在 Isaac Lab 中用 PPO 微调 SONIC，并用同一组参考动作比较不同检查点。
+## 动作跟踪演示
 
-[![T1-SONIC 演示，左侧为 SOMA 重定向参考，右侧为 T1 在 PhysX 中跟踪轻跳、俯身和舞步](docs/media/T1-SONIC.gif)](https://github.com/DaoMeiDeXiaoZhu/T1-SONIC/releases/tag/demo-v1)
+[![左侧为 SOMA 重定向参考，右侧为 T1 使用 9857 检查点在 Isaac Lab 中的跟踪结果](docs/T1-SONIC.jpg)](https://raw.githubusercontent.com/DaoMeiDeXiaoZhu/T1-SONIC/main/T1-SONIC.mp4)
 
-**[下载完整演示 MP4](https://github.com/DaoMeiDeXiaoZhu/T1-SONIC/releases/download/demo-v1/T1-SONIC.mp4)** · [发布页](https://github.com/DaoMeiDeXiaoZhu/T1-SONIC/releases/tag/demo-v1) · 3 分钟 · 1080p · 50 fps · 约 326 MiB
+[观看或下载完整视频](https://raw.githubusercontent.com/DaoMeiDeXiaoZhu/T1-SONIC/main/T1-SONIC.mp4) · MP4 · 2 分 30 秒 · 1440 × 810
 
-左侧是 SOMA 动作重定向到 T1 后的目标姿态，右侧是 SONIC 在 Isaac Lab / PhysX 中控制 T1 得到的运动。视频标注的检查点为 `full8` 第 1400 步。完整视频包含 20 段动作，下面的时间点方便对照。
+视频并排展示 20 段动作。左侧是 SOMA 重定向参考，右侧是 T1 在 Isaac Lab 中使用 9857 检查点的跟踪结果。可对照观察落脚位置、躯干姿态和双臂摆动。
 
-| 时间 | 动作 | 建议观察 |
-|---|---|---|
-| 00:06 | 轻跳与落地 | 双脚接触地面的时机，落地后膝盖和躯干如何缓冲 |
-| 00:40 | 转身行走 | 躯干朝向变化与脚步落点是否同步 |
-| 00:53 | 俯身下探 | 手向下伸时，髋部后移和膝盖弯曲的幅度 |
-| 01:07 | 低姿移动 | 重心转移时支撑脚是否稳定 |
-| 02:25 | 拉丁舞步 | 快速换脚时手臂和腿部能否保持协调 |
+**复现边界**　随项目提供的 9857 是微调起点。下文复现数据处理及从这个起点继续训练的流程。新的数据筛查、GPU 数量、硬件和随机性都可能改变结果。没有原来每一轮的优化器和训练状态。通用 URDF 接口支持重定向，训练和精修使用 T1 骨架，其他结构见[自定义机器人](docs/robots.md)。
 
-视频展示仿真样例。评估模型时请另外报告完整片段通过率、动作完成度和关节位置误差。
+## 1. 安装
 
-## 从哪里开始
+推荐 Ubuntu 22.04 或更新的 Linux x86_64，Python 3.11 及其 venv，Git、Git LFS、g++、NVIDIA 驱动。训练需要可运行 Isaac Sim 5.1 和 CUDA 12.8 版 PyTorch 的 NVIDIA GPU。建议将工程放在可写、无空格的路径。先阅读 [NOTICE.md](NOTICE.md) 中的模型和数据使用说明。
 
-| 目标 | 入口 |
-|---|---|
-| 检查代码和机器人资源 | [离线测试](#离线测试) · [环境安装](docs/环境安装.md) |
-| 先跑一条动作 | [单段重定向](docs/数据与重定向.md) · [PyRoki 求解器](retarget/) |
-| 排查关节超限、脚尖漂移或帧数不符 | [质量判定](docs/重定向质量.md) · [质检脚本](scripts/quality.py) |
-| 开始训练、评估或断点恢复 | [训练与复现](docs/训练与复现.md) · [训练入口](scripts/reproduce.sh) |
-
-## 从人体动作到跟踪策略
-
-1. **重定向。** 从 120 Hz 的 SOMA Uniform BVH 提取关键点和足部接触，使用 PyRoki 求解 T1 的关节姿态，导出 30 Hz 机器人参考。机器人几何、惯量、关节映射和驱动参数见 [assets/t1](assets/t1/)。
-2. **质检与配对。** 检查裁剪前的关节超限、导出姿态和接触足漂移，将合格的机器人参考与同名的 50 Hz SMPL 人体参考配对。按动作族划分训练、验证和测试集，避免原动作与镜像跨集合。该划分不保证演员隔离。
-3. **微调与选优。** 从 NVIDIA SONIC v1.1 预训练权重开始，保留三种编码器，使用 PPO 和辅助损失分阶段训练。每阶段比较候选检查点，按通过率、完成度和全局 MPJPE 选优。
-
-## 离线测试
-
-在 Linux 下克隆仓库，使用 Python 3.11 创建数据工具环境。以下测试无需下载完整动作库，也不会启动 Isaac Sim。
+在项目根目录执行以下命令。首次克隆时使用 Git LFS 获取 9857 权重。
 
 ```bash
+git lfs install
 git clone https://github.com/DaoMeiDeXiaoZhu/T1-SONIC.git
 cd T1-SONIC
-python3.11 -m venv .venv-data
-source scripts/paths.sh
-"$DATA_PY" -m pip install -r requirements/data.txt
-"$DATA_PY" -m unittest discover -s tests -v
+git lfs pull
 ```
 
-测试覆盖引擎文件校验、T1 关节顺序、重定向质量规则、数据配对和离线资源校验。运行时请保留 Python 断言。
-
-## 准备数据和训练环境
-
-仓库包含训练与评估代码、机器人模型、数据索引和配置。需要自行准备原始动作、预训练模型和人体参考。演示使用的微调检查点未随仓库发布。
-
-| 资源 | 如何准备 |
-|---|---|
-| SOMA Uniform | [申请 BONES-SEED 访问权限](https://huggingface.co/datasets/bones-studio/seed)，从[固定版本](https://huggingface.co/datasets/bones-studio/seed/tree/2f59b2077b9da34dd4e43618e705c7cb962c9a66)取得 `soma_uniform.tar.gz` |
-| SONIC v1.1 和 SMPL | `resources` 阶段从 [NVIDIA GEAR-SONIC](https://huggingface.co/nvidia/GEAR-SONIC/tree/6733128a3d8a523b1418b06bca3cdf61c8b0987f) 下载并校验初始化权重、7 个 SMPL 分卷和 2 个步行样例，约 31.1 GiB |
-| 求解与仿真 | 按[环境安装](docs/环境安装.md)分别配置关键点提取、PyRoki 求解、Isaac Sim 5.1 和 Isaac Lab 训练环境。使用无空格路径和支持软链接的文件系统 |
-
-原始 BVH 约占 276 GiB。全流程建议预留 1 TiB 空间和数百万可用 inode。若只验证一条动作，先按[单段示例](docs/数据与重定向.md)运行。
+如果已经拿到完整文件夹且校验通过，可直接安装。
 
 ```bash
-# 在项目根目录运行，替换为实际下载路径。已解压时跳过。
-tar -xzf /path/to/soma_uniform.tar.gz -C datasets/raw/
-# 检查目录层次，bvh 下应直接是日期目录
-ls datasets/raw/soma_uniform/bvh/220713/ | head
+python3.11 scripts/verify_release.py
+./install.sh
 ```
 
-已有官方资源的机器可设置 `T1_SONIC_CACHE`，指向含 `sonic_v1_1/last.pt`、`bones_seed_smpl/` 和 `sample_data/smpl_filtered/` 的独立目录。脚本按[资源清单](configs/repro/sonic.json)校验文件。
+脚本使用 [requirements.txt](requirements.txt) 创建 `.venv/train`，用 [requirements-retarget.txt](requirements-retarget.txt) 创建 `.venv/retarget`。两套依赖隔离，避免 Isaac Lab 的 NumPy 1.x 与重定向环境的 NumPy 2.x 冲突。Git 依赖版本在 [launch.json](configs/t1/launch.json) 中固定。官方源码、LFS 资源和环境装在本机，不打进仓库。安装需要联网以及足够的磁盘空间。
 
-## 运行训练
+- 只做 CPU 重定向可执行 `./install.sh cpu`，只做 GPU 重定向用 `./install.sh retarget`。仅训练可用 `./install.sh train`。
+- 完成安装后无需手工激活虚拟环境。已有环境可以通过 `T1_TRAIN_PY`、`T1_RETARGET_PY` 指定 Python 可执行文件绝对路径。
+- 第一次使用 Isaac Sim 请按 [Isaac Sim 安装说明](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_python.html) 处理许可提示。仅在本人接受后按官方说明设置运行环境。请勿在系统 Python 中混装两套依赖。
 
-以下命令适用于已准备好全库和各独立环境的机器。参考配置为四张 GPU，每卡 4,096 个并行环境。按机器调整设备编号、环境数和阶段间的空闲显存门槛。降低环境数会改变采样批量，应记录在实验报告里。
+## 2. 获取数据
 
-```bash
-source scripts/paths.sh
-export T1_GPUS=0,1,2,3 T1_ENVS=4096 T1_WORKERS=8 T1_FREE_MIB=75000
-bash scripts/reproduce.sh all
-```
+全身 SMPL 跟踪需要两个来源。前者提供人体 BVH 和动作时间轴，后者提供训练时的人体目标。只做重定向可以只下载前者。
 
-要逐步检查，可将 `all` 换成下表的阶段名，按顺序运行。另开终端，在仓库根目录执行 `bash progress.sh` 查看进度和预计结束时间。
-
-| 阶段 | 工作 | 输出或核对位置 |
+|来源|下载内容|解压后的相对路径|
 |---|---|---|
-| `check` | 离线测试与全库 142,220 条 BVH 路径和大小核对 | 终端检查结果 |
-| `resources` | 下载或读取官方缓存 | `checkpoints/official/`、`datasets/smpl_filtered/` |
-| `retarget` | 关键点提取与并行求解 | `datasets/soma/{keypoints,solved,motionlib}/` |
-| `quality` | 审核并发布合格动作 | `datasets/soma/quality/summary.json`、`review.csv` |
-| `prepare` | 参考配对与集合划分 | `datasets/paired/`、`reports/pairs.json` |
-| `smoke` | 两次策略更新及网络参数核验 | `reports/audit.json` |
-| `baseline` | 在固定的 96 段验证动作上评估初始化策略 | `reports/t1_v11_zero/metrics_eval.json` |
-| `train` | 分阶段训练与选优 | `experiments/`、`checkpoints/best/` |
+|[bones-studio/seed](https://huggingface.co/datasets/bones-studio/seed)|`soma_uniform.tar.gz`|`datasets/soma_uniform/bvh/六位日期/动作名.bvh`|
+|[nvidia/GEAR-SONIC](https://huggingface.co/nvidia/GEAR-SONIC/tree/6733128a3d8a523b1418b06bca3cdf61c8b0987f/bones_seed_smpl)|`bones_seed_smpl.tar.part_aa` 至 `_ag` 共七份|`datasets/smpl_filtered/动作名.pkl`|
 
-历史划分中，136,057 条动作通过重定向质检，其中 127,066 条用于训练。默认重新质检，实际数量以本次报告为准。如需复现历史名单，在开始前设置 `export T1_SELECTION=historical`。各集合数量见[配对说明](docs/数据与重定向.md)。
-
-### 读取结果
-
-训练阶段依次为 `pilot → adapt4 → full8 → refine4`。若候选未满足晋级条件，流程会停在 `needs_review`。通过选优后，`checkpoints/best/last.pt` 和 `config.yaml` 是软链接，复制到其他机器时请用 `cp -L` 解引用。固定的 96 段用于选优，最终效果要在独立测试集上验证。
+在相应页面按要求申请访问、接受条款。如果需要鉴权，先运行 `.venv/retarget/bin/hf auth login`。全库体积大，先检查空间。可把整个 `datasets` 目录放在容量充足的盘上并链接回来。脚本不删除压缩包。
 
 ```bash
-cat state/pipeline.json
-tail -n 5 state/history.jsonl
-cat checkpoints/best/score.json
+./download.sh                 # 下载、按序拼接并流式解压两个来源
+# ./download.sh --only soma   # 只取 BVH
+# ./download.sh --only smpl   # 只取 SMPL
 ```
 
-暂停、恢复以及完整评估标准见[训练与复现](docs/训练与复现.md)。
+已有压缩包时，将 BVH 压缩包放在 `datasets/archives/`，七个 SMPL 分卷放在 `datasets/archives/bones_seed_smpl/`，执行 `./download.sh --local`。已解压的文件按上表放好即可跳过下载。仅加载来源可信的 pkl、npy 和 pt。
 
-## 上游项目与许可
+## 3. 先验证一段，再跑全库
 
-- [NVIDIA GR00T-WholeBodyControl](https://github.com/NVlabs/GR00T-WholeBodyControl/tree/1e1ec4f5f27e6c3e03048f693bd7c60cce04afda) 提供 SONIC 引擎基础。T1 的适配代码位于 [engine](engine/)，保留[上游许可](engine/LICENSE)。
-- [NVIDIA ProtoMotions](https://github.com/NVlabs/ProtoMotions/tree/13de0cccd06f53ce5c9cf9ec7d1932c7da73610f) 提供重定向工具基础。相关子集位于 [retarget/vendor](retarget/vendor/)，保留[上游许可](retarget/vendor/protomotions_src/LICENSE.md)。
-- 数据、模型权重和第三方资产各自遵循原发布方的许可条款。请通过对应项目申请访问权限。
+```bash
+./retarget.sh --gpus cpu --limit 1 --output datasets/smoke
+./quality.sh datasets/smoke
+./retarget.sh --gpus 0,1
+./quality.sh
+./sonic check
+```
+
+`--gpus` 传物理卡号，每张卡一个重定向进程。默认用 0 卡做 JAX 求解，C++ 精修核会自动编译。如果有 nvcc，可另加 `--cuda-kernels` 使用 CUDA 精修。首次 JIT 编译可能需要几分钟。CPU 可跑小样本，全库建议使用 GPU。一个进程出错会保留已完成动作，错误记录在 `tasks/part*.errors.json`。使用相同参数重跑即可续处理。不要把试跑和全库写到同一个目录。
+
+|产物|作用|
+|---|---|
+|`datasets/retargeted/motionlib/`|每段 30 Hz 关节与根位姿，含待复核动作|
+|`datasets/retargeted/quality/`、`quality.csv`|逐段精修前后误差、足部位移、接触及关节跳变|
+|`datasets/retargeted/paired/{train,val,test,historical}/`|通过筛查并与 50 Hz SMPL 配对的文件|
+|`datasets/retargeted/pairs.tsv`、`paired/train/metadata.pkl`|配对索引和训练器读取的元数据|
+
+一条试跑动作可能落入留出分区或缺少 SMPL，不能据此判断全库能否训练。只有 train 有有效配对后才能启动。源动作筛查、超限、配对失败和镜像隔离见[质量说明](docs/quality.md)。
+
+## 4. 一键训练
+
+默认从 9857 开始，单机每卡一个训练进程，按每卡环境数并行。默认单卡 0、每卡 1024 个环境、6 小时，从首次更新起计时。显存不足时先减少每卡环境数，建议用 4 的倍数。
+
+```bash
+./train.sh --gpus 0,1 --envs 2048 --hours 6 --dry-run
+./train.sh --gpus 0,1 --envs 2048 --hours 6 --name t1_run01
+```
+
+上述双卡共 4096 个环境。四卡示例为 `./train.sh --gpus 0,1,2,3 --envs 2048 --hours 6`。不带 `--dry-run` 就会实际启动。确认卡空闲后再执行，长作业建议在 tmux 运行。训练不会自动覆盖旧目录或替换部署。
+
+```bash
+./progress.sh
+tail -f runs/t1_run01/run.log
+touch runs/STOP              # 下一次更新后保存并暂停
+mv runs/STOP runs/STOP.old   # 确认已暂停并准备恢复时执行
+./train.sh --from t1_run01/last --gpus 0,1 --envs 2048 --hours 2 --name t1_run02
+```
+
+训练中点和终点分别保存 `half.pt` 和 `last.pt`。输出盘不足 22 GiB 时暂停。9857 包含原精度策略网络及价值网络，加载时创建新优化器。用新实验的 `名称/half` 或 `名称/last` 可继续该轮优化器状态。继续训练优先使用与保存时一致的并行设置。
+
+## 5. 评估与可选的失败强化
+
+```bash
+./sonic eval --name val01 --from t1_run01/half --gpu 0 --split val --execute
+./sonic eval --name scan01 --from t1_run01/half --gpu 0 --split train --batch 256 --execute
+cp runs/scan01/failed_train.json datasets/failed_train.json
+./train.sh --from t1_run01/half --mode focus --gpus 0,1 --envs 2048 --hours 2 --name focus01
+```
+
+评估不加 `--execute` 仅预览。标称评估关闭质量、质心、材质、关节初始扰动与观测噪声。panel 从验证集确定性抽取最多 96 段，val 用于选优，test 留作最终复验。汇总见 `runs/<名称>/summary.json`。失败强化只接受当前训练集的非空真子集，按首次失败帧采样，目标约 55% 的重置来自失败动作。更换数据或模型后应重跑扫描。
+
+## 文件校验与测试
+
+- 运行 `python3.11 scripts/verify_release.py` 检查 29 个关节的映射、网格、配置和权重。若权重只有几百字节，运行 `git lfs pull` 后重新校验。
+- 安装训练环境和官方引擎后，运行 `.venv/train/bin/python tests/test_commands.py` 检查多卡命令及 Hydra 配置。评估测试需要配对数据。
+- 仓库包含 T1 模型、9857 检查点和[演示视频](T1-SONIC.mp4)。训练数据、官方引擎、运行环境和实验输出需在本地准备。使用及分发说明见 [NOTICE.md](NOTICE.md)。

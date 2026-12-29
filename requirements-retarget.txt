@@ -1,0 +1,25 @@
+# Use a separate venv. PyRoki is installed by install.sh at a pinned revision.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.7.0+cpu
+numpy==2.2.6
+scipy==1.15.3
+joblib>=1.4
+dm-control==1.0.37
+mujoco==4.0.1
+osqp>=1.0,<2
+typer
+jax==0.6.2
+jaxlib==0.6.2
+jax_dataclasses==1.6.3
+jaxlie==1.5.0
+jaxls @ git+https://github.com/brentyi/jaxls.git@50a58be88c5ef74532f09e3f55268b4f02c490e3
+jaxtyping==0.3.7
+trimesh
+tyro==1.0.17
+viser==1.1.1
+pyliblzfse
+yourdfpy==0.0.60
+robot_descriptions
+loguru
+termcolor
+huggingface-hub==0.36.0

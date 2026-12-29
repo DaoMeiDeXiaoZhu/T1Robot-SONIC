@@ -1,0 +1,31 @@
+{
+  "id": "custom_example",
+  "urdf": "assets/t1/urdf/retarget.urdf",
+  "links": {
+    "pelvis": "base_link",
+    "left_hip": "leg_left_hip_pitch_link",
+    "right_hip": "leg_right_hip_pitch_link",
+    "left_knee": "leg_left_knee_link",
+    "right_knee": "leg_right_knee_link",
+    "left_ankle": "leg_left_ankle_roll_link",
+    "right_ankle": "leg_right_ankle_roll_link",
+    "left_foot": "leg_left_foot_link",
+    "right_foot": "leg_right_foot_link",
+    "left_shoulder": "arm_left_shoulder_pitch_link",
+    "right_shoulder": "arm_right_shoulder_pitch_link",
+    "left_elbow": "arm_left_elbow_link",
+    "right_elbow": "arm_right_elbow_link",
+    "left_wrist": "arm_left_wrist_yaw_link",
+    "right_wrist": "arm_right_wrist_yaw_link"
+  },
+  "torso": "torso_pitch_link",
+  "regularize": [
+    "torso_roll_joint",
+    "torso_pitch_joint",
+    "arm_right_wrist_pitch_joint",
+    "arm_left_wrist_pitch_joint"
+  ],
+  "scale_xy": 0.85,
+  "scale_upper_z": 0.75,
+  "profile": "generic"
+}

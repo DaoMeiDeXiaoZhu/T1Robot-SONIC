@@ -1,0 +1,11 @@
+{
+  "strength": 1.0,
+  "track": 0.28,
+  "weights": {
+    "waist": 2.89,
+    "leg": 1.722,
+    "arm": 1.53,
+    "wrist": 1.19,
+    "ankle": 1.311
+  }
+}
